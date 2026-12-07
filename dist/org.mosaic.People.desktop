@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Pessoas
+Name[en]=People
+Comment=Contatos
+Comment[en]=Contacts
+Exec=mosaic-people
+Icon=/usr/share/mosaic/qml/Mosaic/Controls/icons/person.svg
+Categories=Office;ContactManagement;
