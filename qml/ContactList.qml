@@ -90,7 +90,8 @@ Item {
         parent: root.Window.contentItem
         anchors.fill: parent
         z: 100
-        color: "#e6000000"
+        // The jump list covers the page in the theme background.
+        color: Theme.light ? "#e6ffffff" : "#e6000000"
         visible: opacity > 0
         opacity: open ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: Theme.durationFast } }
@@ -136,7 +137,7 @@ Item {
                     Text {
                         anchors { left: parent.left; bottom: parent.bottom; margins: 8 }
                         text: cell.modelData
-                        color: cell.has ? Theme.foreground : "#555555"
+                        color: cell.has ? "#ffffff" : (Theme.light ? Theme.disabled : "#555555")
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontLarge
                         font.weight: Font.Light
