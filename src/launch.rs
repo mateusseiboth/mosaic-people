@@ -6,6 +6,10 @@
 //! - compartilhar: `xdg-open mailto:?subject=<nome>&body=<cartão em texto>`
 //!
 //! O número vai só com "+", algarismos, "*" e "#".
+//!
+//! Fixar no Início: um pedido em `~/.cache/mosaic/pins/contact-<id>.json`
+//! (`{"title","icon","exec","back"}`, contrato do mosaic-shell); o bloco
+//! abre `mosaic-people --contact <id>`.
 
 use crate::contact::Contact;
 use crate::naming::{NameOrder, display_name};
@@ -72,10 +76,62 @@ pub fn build_card_text(contact: &Contact) -> String {
         .join("\n")
 }
 
+/// O pedido de bloco no Início para um contato: nome, foto (se houver),
+/// abrir o cartão, e o primeiro telefone no verso.
+pub fn build_pin(contact: &Contact, order: NameOrder) -> serde_json::Value {
+    let icon = if contact.photo.is_empty() { String::new() } else { format!("file://{}", contact.photo) };
+    let back: Vec<String> = contact.phones.first().map(|p| vec![p.kind.clone(), p.number.clone()]).unwrap_or_default();
+    serde_json::json!({
+        "title": display_name(contact, order),
+        "icon": icon,
+        "exec": format!("mosaic-people --contact {}", contact.id),
+        "back": back,
+    })
+}
+
+/// Nome do arquivo do pedido (só caracteres seguros para um nome de arquivo).
+pub fn build_pin_name(contact_id: &str) -> String {
+    let safe: String = contact_id.chars().map(|c| if c.is_ascii_alphanumeric() || c == '-' { c } else { '_' }).collect();
+    format!("contact-{safe}")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::contact::{Email, Phone};
+
+    fn pin_contact() -> Contact {
+        Contact {
+            id: "c1".into(),
+            first_name: "Ana".into(),
+            last_name: "Souza".into(),
+            phones: vec![Phone { kind: "celular".into(), number: "(67) 99123-4567".into() }],
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn build_pin_opens_the_card_and_shows_the_first_phone() {
+        let pin = build_pin(&pin_contact(), NameOrder::FirstLast);
+        assert_eq!(pin["title"], "Ana Souza");
+        assert_eq!(pin["exec"], "mosaic-people --contact c1");
+        assert_eq!(pin["icon"], "");
+        assert_eq!(pin["back"], serde_json::json!(["celular", "(67) 99123-4567"]));
+    }
+
+    #[test]
+    fn build_pin_uses_the_photo_when_there_is_one() {
+        let contact = Contact { photo: "/home/u/ana.jpg".into(), phones: vec![], ..pin_contact() };
+        let pin = build_pin(&contact, NameOrder::FirstLast);
+        assert_eq!(pin["icon"], "file:///home/u/ana.jpg");
+        assert_eq!(pin["back"], serde_json::json!([]));
+    }
+
+    #[test]
+    fn build_pin_name_is_a_safe_file_name() {
+        assert_eq!(build_pin_name("demo-agata"), "contact-demo-agata");
+        assert_eq!(build_pin_name("../x y"), "contact-___x_y");
+    }
 
     #[test]
     fn build_call_runs_the_phone_app_with_a_dialable_number() {

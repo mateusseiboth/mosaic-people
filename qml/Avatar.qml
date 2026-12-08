@@ -20,6 +20,7 @@ Item {
             anchors.centerIn: parent
             name: "person"
             size: avatar.iconSize
+            color: "#ffffff"
         }
     }
     Image {

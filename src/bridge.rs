@@ -105,6 +105,14 @@ use crate::contact::{self, Contact};
 use crate::date::format_date_input;
 use crate::draft::{build_contact, parse_draft};
 use crate::launch::{self, Launch};
+
+/// ~/.cache/mosaic/pins, where the shell looks for tiles to pin.
+fn pins_dir() -> std::path::PathBuf {
+    let cache = std::env::var("XDG_CACHE_HOME").map(std::path::PathBuf::from).unwrap_or_else(|_| {
+        std::path::PathBuf::from(std::env::var("HOME").unwrap_or_default()).join(".cache")
+    });
+    cache.join("mosaic/pins")
+}
 use crate::naming::{NameOrder, SortBy, build_rows, display_name, find_rows};
 use crate::recent::{self, build_recent_rows};
 use crate::store::{self, Store};
@@ -262,7 +270,26 @@ impl qobject::People {
             contact.favorite = favorite;
         }
         self.as_mut().save();
+        if favorite && !self.store.is_demo() {
+            self.request_pin(&id);
+        }
         self.publish();
+    }
+
+    /// "fixar" also puts the contact on Start, as on the phone (mosaic-shell
+    /// picks up ~/.cache/mosaic/pins/<name>.json).
+    fn request_pin(&self, id: &str) {
+        let Some(contact) = self.store.contacts.iter().find(|c| c.id == id) else { return };
+        let pin = launch::build_pin(contact, self.name_order);
+        let dir = pins_dir();
+        let path = dir.join(format!("{}.json", launch::build_pin_name(id)));
+        let tmp = path.with_extension("json.tmp");
+        let written = std::fs::create_dir_all(&dir).is_ok()
+            && std::fs::write(&tmp, pin.to_string()).is_ok()
+            && std::fs::rename(&tmp, &path).is_ok();
+        if !written {
+            eprintln!("mosaic-people: could not ask to pin {}", path.display());
+        }
     }
 
     /// Abre o outro app sem esperar por ele; o processo é recolhido numa thread.
