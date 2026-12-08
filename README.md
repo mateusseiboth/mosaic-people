@@ -12,7 +12,7 @@ The People (contacts) app of **Mosaic**, a Linux phone shell with the look of Wi
 
 - **contatos**: alphabetical list with accent-outlined letter tiles as group headers ("Ágata" goes under A, names without a letter under #). Tap a letter tile to open the full-screen letter grid and jump. Each contact shows its photo, or an accent square with the person glyph.
 - **recentes**: contacts opened or edited lately, newest first (up to 20).
-- **favoritos**: contacts pinned with "fixar" on the contact card.
+- **favoritos**: contacts pinned with "fixar" on the contact card; "fixar" also puts the contact on Start (a pin request for mosaic-shell in `~/.cache/mosaic/pins/`), and that tile opens the card with `mosaic-people --contact <id>`.
 - App bar: "adicionar", "localizar" (search that ignores accents and case; digits match phone numbers), "selecionar" (check boxes, then "excluir"); menu "configurações".
 - **configurações**: sort by first or last name, show names as "nome sobrenome" or "sobrenome, nome", import or export a vCard file (`contatos.vcf` in the Documents folder by default; `~/` is accepted).
 - **Contact card**: the name in large light type, "perfil", the big photo and the actions as a list: "ligar para celular" (and casa / trabalho), "enviar SMS", "enviar email", then company, birthday and notes. App bar: "editar", "fixar" / "desafixar", "compartilhar" (an email with the contact as text); menu: "excluir".

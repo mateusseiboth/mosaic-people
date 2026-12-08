@@ -43,7 +43,14 @@ Window {
         id: stack
         anchors.fill: parent
         anchors.topMargin: Qt.platform.pluginName === "wayland" ? 0 : 26
-        Component.onCompleted: push(Qt.resolvedUrl("PeoplePage.qml"), { people: people, app: win })
+        Component.onCompleted: {
+            push(Qt.resolvedUrl("PeoplePage.qml"), { people: people, app: win })
+            // `mosaic-people --contact <id>`: a contact pinned to Start opens its card.
+            const args = Qt.application.arguments
+            const i = args.indexOf("--contact")
+            if (i >= 0 && i + 1 < args.length)
+                push(Qt.resolvedUrl("ContactPage.qml"), { people: people, contactId: args[i + 1] })
+        }
     }
 
     // Algo que o usuário pediu não deu certo (abrir o Telefone, salvar…).
